@@ -1,0 +1,62 @@
+[tool.setuptools]
+packages = ["app"]  # only app/ is the package; web/alembic/artifacts are not
+
+[project]
+name = "tracecase"
+version = "0.1.0"
+description = "TraceCase — agentic E2E test platform: NL test cases executed in a real browser, recorded, judged."
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "fastapi>=0.110",
+    "starlette>=0.49.1",        # B13 authenticated FileResponse with maintained Range support
+    "uvicorn[standard]>=0.29",
+    "sqlalchemy[asyncio]>=2.0",
+    "aiosqlite>=0.20",          # dev DB; use asyncpg for Postgres
+    "asyncpg>=0.29",
+    "pydantic-settings>=2.2",
+    "httpx>=0.27",
+    "h11>=0.16",               # B15 strict proxy HTTP parser
+    "openai>=1.30",             # judge / LLM over the LLM gateway (OpenAI-compatible)
+    "boto3>=1.34",              # RustFS (S3-compatible) artifact storage
+    "cryptography>=42",         # Fernet encryption for stored test credentials
+    "celery>=5.3",              # GitLab issue sync: push tasks + beat poller
+    "redis>=5.0",               # Celery broker/result backend
+    "alembic>=1.13",            # explicit migrations; production startup verifies the revision
+    "openpyxl>=3.1",            # Excel (.xlsx) test-case import/export
+    "python-multipart>=0.0.9",  # multipart form uploads (Excel import)
+    "bcrypt>=4.1",              # password hashing
+    "pyjwt>=2.8",               # session JWTs (httpOnly cookie)
+    "lark-oapi>=1.4",           # Feishu bot: long-connection (WebSocket) event worker
+    # browser automation. Versions churn — pin exact after first `uv pip install`
+    # and verify the recording knobs (record_video_dir / traces_dir) against it.
+    "browser-use[video]==0.13.14",
+    "playwright==1.52.0",
+    "fastembed==0.9.1",          # B19 local Chinese BGE / ONNX CPU embeddings
+    "rank-bm25==0.2.2",         # B19 lexical retrieval, fused with dense retrieval
+    "faiss-cpu==1.13.2",
+    "pypdf==6.16.2",            # B19 text PDF parsing in a bounded subprocess
+    "python-docx>=1.1",         # C01 Word source materials
+    "markdown-it-py>=3.0",      # C01 structural Markdown parsing
+    "ormsgpack==1.13.1",         # data-only legacy analysis checkpoint compatibility
+    "mcp==2.1.1",               # B23 official Streamable HTTP SDK
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pytest-asyncio>=0.23", "ruff==0.9.0"]
+materials = ["python-docx>=1.1", "reportlab>=4.0", "markdown-it-py>=3.0"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+# BLE001: failure isolation is this codebase's core model (engine drain, per-case
+#   executor, judge fallback) — blind Exception catches are deliberate there.
+# E712: `col == True` is the idiomatic SQLAlchemy filter form used throughout;
+#   ruff's "use `if col:`" suggestion is wrong for ORM boolean columns.
+ignore = ["BLE001", "E712"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+markers = ["unit: fast pure-logic tests (no browser/network/db)"]

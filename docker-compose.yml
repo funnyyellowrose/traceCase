@@ -1,0 +1,82 @@
+x-app: &app
+  image: tracecase:b16
+  build: .
+  env_file: ${TRACECASE_ENV_FILE:-${TESTPILOT_ENV_FILE:-.env.production}}
+  environment: &environment
+    APP_ENV: production
+    DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-tracecase}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-tracecase}
+    REDIS_URL: redis://:${REDIS_PASSWORD:?Set REDIS_PASSWORD}@redis:6379/0
+    ARTIFACT_DIR: /app/artifacts
+    KNOWLEDGE_MODEL_CACHE: /app/knowledge-cache
+    RUN_MIGRATIONS: "0"
+    ANONYMIZED_TELEMETRY: "false"
+  volumes: [artifacts:/app/artifacts, knowledge-cache:/app/knowledge-cache]
+  depends_on:
+    db: {condition: service_healthy}
+    redis: {condition: service_healthy}
+  restart: unless-stopped
+
+services:
+  db:
+    image: postgres:16-alpine@sha256:aa6cb33cf4c19c765cefcf48d96176258800870a9a1e930ad126200f9d825139
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-tracecase}
+      POSTGRES_DB: ${POSTGRES_DB:-tracecase}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 5s
+      retries: 10
+  redis:
+    image: redis:7-alpine@sha256:7b1753b4c5ad8458906c272a8132b8c15f5557b000379eb115fb239706a384b7
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?Set REDIS_PASSWORD}
+    command: [sh, -c, 'exec redis-server --requirepass "$$REDIS_PASSWORD"']
+    healthcheck:
+      test: [CMD-SHELL, 'REDISCLI_AUTH="$$REDIS_PASSWORD" redis-cli ping | grep -q PONG']
+      interval: 5s
+      retries: 10
+  migrate:
+    <<: *app
+    profiles: [tools]
+    environment:
+      <<: *environment
+      RUN_MIGRATIONS: "1"
+    command: ["true"]
+    restart: "no"
+    healthcheck: {disable: true}
+  api:
+    <<: *app
+    ports: ["127.0.0.1:${TRACECASE_PORT:-${TESTPILOT_PORT:-8000}}:8000"]
+    healthcheck:
+      test: [CMD, curl, -f, "http://localhost:8000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+  worker:
+    <<: *app
+    command: [celery, -A, app.celery_app.celery, worker, -l, info, "--concurrency=${WORKER_CONCURRENCY:-2}"]
+    stop_grace_period: 12m
+    healthcheck: {disable: true}
+    depends_on:
+      api: {condition: service_healthy}
+  beat:
+    <<: *app
+    command: [celery, -A, app.celery_app.celery, beat, -l, info]
+    healthcheck: {disable: true}
+    depends_on:
+      api: {condition: service_healthy}
+  feishu:
+    <<: *app
+    profiles: [integrations]
+    command: [python, -m, app.feishu_ws]
+    healthcheck: {disable: true}
+    depends_on:
+      api: {condition: service_healthy}
+
+volumes:
+  pgdata:
+  artifacts:
+  knowledge-cache:

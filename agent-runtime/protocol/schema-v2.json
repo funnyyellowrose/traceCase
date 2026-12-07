@@ -1,0 +1,2259 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:testpilot:pi-jev:protocol:v2",
+  "$defs": {
+    "AnalysisScope": {
+      "additionalProperties": false,
+      "properties": {
+        "profile": {
+          "const": "fault_analysis",
+          "title": "Profile",
+          "type": "string"
+        },
+        "project_id": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "title": "Project Id",
+          "type": "integer"
+        },
+        "result_id": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "title": "Result Id",
+          "type": "integer"
+        },
+        "version": {
+          "enum": [
+            1,
+            2
+          ],
+          "title": "Version",
+          "type": "integer"
+        },
+        "expected_revision": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Expected Revision",
+          "type": "integer"
+        },
+        "request_id": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "title": "Request Id",
+          "type": "string"
+        },
+        "evidence_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Evidence Sha256",
+          "type": "string"
+        },
+        "runtime_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Runtime Sha256",
+          "type": "string"
+        }
+      },
+      "required": [
+        "profile",
+        "project_id",
+        "result_id",
+        "version",
+        "expected_revision",
+        "request_id",
+        "evidence_sha256",
+        "runtime_sha256"
+      ],
+      "title": "AnalysisScope",
+      "type": "object"
+    },
+    "CancelFrame": {
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "enum": [
+            1,
+            2
+          ],
+          "title": "Version",
+          "type": "integer"
+        },
+        "run_id": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "title": "Run Id",
+          "type": "string"
+        },
+        "seq": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "title": "Seq",
+          "type": "integer"
+        },
+        "scope": {
+          "discriminator": {
+            "mapping": {
+              "fault_analysis": "#/$defs/AnalysisScope",
+              "workflow_operation": "#/$defs/WorkflowScope"
+            },
+            "propertyName": "profile"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/WorkflowScope"
+            },
+            {
+              "$ref": "#/$defs/AnalysisScope"
+            }
+          ],
+          "title": "Scope"
+        },
+        "kind": {
+          "const": "cancel",
+          "title": "Kind",
+          "type": "string"
+        },
+        "payload": {
+          "$ref": "#/$defs/CancelPayload"
+        }
+      },
+      "required": [
+        "version",
+        "run_id",
+        "seq",
+        "scope",
+        "kind",
+        "payload"
+      ],
+      "title": "CancelFrame",
+      "type": "object"
+    },
+    "CancelPayload": {
+      "additionalProperties": false,
+      "properties": {
+        "reason": {
+          "maxLength": 1000,
+          "minLength": 1,
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "reason"
+      ],
+      "title": "CancelPayload",
+      "type": "object"
+    },
+    "Candidate": {
+      "additionalProperties": false,
+      "properties": {
+        "tool": {
+          "enum": [
+            "observe",
+            "click",
+            "fill",
+            "select",
+            "wait",
+            "attempt",
+            "done",
+            "probe.read"
+          ],
+          "title": "Tool",
+          "type": "string"
+        },
+        "arguments": {
+          "$ref": "#/$defs/ToolArguments"
+        }
+      },
+      "required": [
+        "tool",
+        "arguments"
+      ],
+      "title": "Candidate",
+      "type": "object"
+    },
+    "Counters": {
+      "additionalProperties": false,
+      "properties": {
+        "model_calls": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Model Calls",
+          "type": "integer"
+        },
+        "jev_calls": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Jev Calls",
+          "type": "integer"
+        },
+        "used_tokens": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Used Tokens",
+          "type": "integer"
+        },
+        "reserved_tokens": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Reserved Tokens",
+          "type": "integer"
+        },
+        "steps": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Steps",
+          "type": "integer"
+        },
+        "iterations": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Iterations",
+          "type": "integer"
+        },
+        "repeats": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Repeats",
+          "type": "integer"
+        },
+        "unchanged": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Unchanged",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "model_calls",
+        "jev_calls",
+        "used_tokens",
+        "reserved_tokens",
+        "steps",
+        "iterations",
+        "repeats",
+        "unchanged"
+      ],
+      "title": "Counters",
+      "type": "object"
+    },
+    "ErrorFrame": {
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "enum": [
+            1,
+            2
+          ],
+          "title": "Version",
+          "type": "integer"
+        },
+        "run_id": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "title": "Run Id",
+          "type": "string"
+        },
+        "seq": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "title": "Seq",
+          "type": "integer"
+        },
+        "scope": {
+          "discriminator": {
+            "mapping": {
+              "fault_analysis": "#/$defs/AnalysisScope",
+              "workflow_operation": "#/$defs/WorkflowScope"
+            },
+            "propertyName": "profile"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/WorkflowScope"
+            },
+            {
+              "$ref": "#/$defs/AnalysisScope"
+            }
+          ],
+          "title": "Scope"
+        },
+        "kind": {
+          "const": "error",
+          "title": "Kind",
+          "type": "string"
+        },
+        "payload": {
+          "$ref": "#/$defs/ErrorPayload"
+        }
+      },
+      "required": [
+        "version",
+        "run_id",
+        "seq",
+        "scope",
+        "kind",
+        "payload"
+      ],
+      "title": "ErrorFrame",
+      "type": "object"
+    },
+    "ErrorPayload": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "title": "Code",
+          "type": "string"
+        },
+        "message": {
+          "default": "",
+          "maxLength": 1000,
+          "title": "Message",
+          "type": "string"
+        },
+        "retryable": {
+          "title": "Retryable",
+          "type": "boolean"
+        },
+        "outcome": {
+          "enum": [
+            "not_sent",
+            "unknown",
+            "rejected"
+          ],
+          "title": "Outcome",
+          "type": "string"
+        },
+        "request_id": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9_.:-]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Request Id"
+        }
+      },
+      "required": [
+        "code",
+        "retryable",
+        "outcome"
+      ],
+      "title": "ErrorPayload",
+      "type": "object"
+    },
+    "EventFrame": {
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "enum": [
+            1,
+            2
+          ],
+          "title": "Version",
+          "type": "integer"
+        },
+        "run_id": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "title": "Run Id",
+          "type": "string"
+        },
+        "seq": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "title": "Seq",
+          "type": "integer"
+        },
+        "scope": {
+          "discriminator": {
+            "mapping": {
+              "fault_analysis": "#/$defs/AnalysisScope",
+              "workflow_operation": "#/$defs/WorkflowScope"
+            },
+            "propertyName": "profile"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/WorkflowScope"
+            },
+            {
+              "$ref": "#/$defs/AnalysisScope"
+            }
+          ],
+          "title": "Scope"
+        },
+        "kind": {
+          "const": "event",
+          "title": "Kind",
+          "type": "string"
+        },
+        "payload": {
+          "$ref": "#/$defs/EventPayload"
+        }
+      },
+      "required": [
+        "version",
+        "run_id",
+        "seq",
+        "scope",
+        "kind",
+        "payload"
+      ],
+      "title": "EventFrame",
+      "type": "object"
+    },
+    "EventPayload": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "title": "Name",
+          "type": "string"
+        },
+        "detail": {
+          "default": "",
+          "maxLength": 2000,
+          "title": "Detail",
+          "type": "string"
+        },
+        "counters": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Counters"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "EventPayload",
+      "type": "object"
+    },
+    "FinishedFrame": {
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "enum": [
+            1,
+            2
+          ],
+          "title": "Version",
+          "type": "integer"
+        },
+        "run_id": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "title": "Run Id",
+          "type": "string"
+        },
+        "seq": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "title": "Seq",
+          "type": "integer"
+        },
+        "scope": {
+          "discriminator": {
+            "mapping": {
+              "fault_analysis": "#/$defs/AnalysisScope",
+              "workflow_operation": "#/$defs/WorkflowScope"
+            },
+            "propertyName": "profile"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/WorkflowScope"
+            },
+            {
+              "$ref": "#/$defs/AnalysisScope"
+            }
+          ],
+          "title": "Scope"
+        },
+        "kind": {
+          "const": "finished",
+          "title": "Kind",
+          "type": "string"
+        },
+        "payload": {
+          "$ref": "#/$defs/FinishedPayload"
+        }
+      },
+      "required": [
+        "version",
+        "run_id",
+        "seq",
+        "scope",
+        "kind",
+        "payload"
+      ],
+      "title": "FinishedFrame",
+      "type": "object"
+    },
+    "FinishedPayload": {
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "enum": [
+            "completed",
+            "cancelled",
+            "limit_reached",
+            "failed"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "reason": {
+          "maxLength": 1000,
+          "minLength": 1,
+          "title": "Reason",
+          "type": "string"
+        },
+        "counters": {
+          "$ref": "#/$defs/Counters"
+        },
+        "all_actions_observed": {
+          "title": "All Actions Observed",
+          "type": "boolean"
+        },
+        "business_verdict": {
+          "const": "not_evaluated",
+          "title": "Business Verdict",
+          "type": "string"
+        }
+      },
+      "required": [
+        "status",
+        "reason",
+        "counters",
+        "all_actions_observed",
+        "business_verdict"
+      ],
+      "title": "FinishedPayload",
+      "type": "object"
+    },
+    "JevPolicy": {
+      "additionalProperties": false,
+      "properties": {
+        "model": {
+          "$ref": "#/$defs/ModelIdentity"
+        },
+        "policy_version": {
+          "const": "tool_task_fit_v1",
+          "title": "Policy Version",
+          "type": "string"
+        },
+        "confidence_milli": {
+          "maximum": 1000,
+          "minimum": 0,
+          "title": "Confidence Milli",
+          "type": "integer"
+        },
+        "probability_milli": {
+          "maximum": 1000,
+          "minimum": 0,
+          "title": "Probability Milli",
+          "type": "integer"
+        },
+        "max_output_tokens": {
+          "maximum": 100000,
+          "minimum": 1,
+          "title": "Max Output Tokens",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "model",
+        "policy_version",
+        "confidence_milli",
+        "probability_milli",
+        "max_output_tokens"
+      ],
+      "title": "JevPolicy",
+      "type": "object"
+    },
+    "JevRequestFrame": {
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "enum": [
+            1,
+            2
+          ],
+          "title": "Version",
+          "type": "integer"
+        },
+        "run_id": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "title": "Run Id",
+          "type": "string"
+        },
+        "seq": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "title": "Seq",
+          "type": "integer"
+        },
+        "scope": {
+          "discriminator": {
+            "mapping": {
+              "fault_analysis": "#/$defs/AnalysisScope",
+              "workflow_operation": "#/$defs/WorkflowScope"
+            },
+            "propertyName": "profile"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/WorkflowScope"
+            },
+            {
+              "$ref": "#/$defs/AnalysisScope"
+            }
+          ],
+          "title": "Scope"
+        },
+        "kind": {
+          "const": "jev_request",
+          "title": "Kind",
+          "type": "string"
+        },
+        "payload": {
+          "$ref": "#/$defs/JevRequestPayload"
+        }
+      },
+      "required": [
+        "version",
+        "run_id",
+        "seq",
+        "scope",
+        "kind",
+        "payload"
+      ],
+      "title": "JevRequestFrame",
+      "type": "object"
+    },
+    "JevRequestPayload": {
+      "additionalProperties": false,
+      "properties": {
+        "request_id": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "title": "Request Id",
+          "type": "string"
+        },
+        "question_version": {
+          "const": "tool_task_fit_v1",
+          "title": "Question Version",
+          "type": "string"
+        },
+        "model": {
+          "$ref": "#/$defs/ModelIdentity"
+        },
+        "candidate_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Candidate Sha256",
+          "type": "string"
+        },
+        "observation_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Observation Sha256",
+          "type": "string"
+        },
+        "task_intent": {
+          "maxLength": 32768,
+          "title": "Task Intent",
+          "type": "string"
+        },
+        "candidate": {
+          "$ref": "#/$defs/Candidate"
+        }
+      },
+      "required": [
+        "request_id",
+        "question_version",
+        "model",
+        "candidate_sha256",
+        "observation_sha256",
+        "task_intent",
+        "candidate"
+      ],
+      "title": "JevRequestPayload",
+      "type": "object"
+    },
+    "JevResultFrame": {
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "enum": [
+            1,
+            2
+          ],
+          "title": "Version",
+          "type": "integer"
+        },
+        "run_id": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "title": "Run Id",
+          "type": "string"
+        },
+        "seq": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "title": "Seq",
+          "type": "integer"
+        },
+        "scope": {
+          "discriminator": {
+            "mapping": {
+              "fault_analysis": "#/$defs/AnalysisScope",
+              "workflow_operation": "#/$defs/WorkflowScope"
+            },
+            "propertyName": "profile"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/WorkflowScope"
+            },
+            {
+              "$ref": "#/$defs/AnalysisScope"
+            }
+          ],
+          "title": "Scope"
+        },
+        "kind": {
+          "const": "jev_result",
+          "title": "Kind",
+          "type": "string"
+        },
+        "payload": {
+          "$ref": "#/$defs/JevResultPayload"
+        }
+      },
+      "required": [
+        "version",
+        "run_id",
+        "seq",
+        "scope",
+        "kind",
+        "payload"
+      ],
+      "title": "JevResultFrame",
+      "type": "object"
+    },
+    "JevResultPayload": {
+      "additionalProperties": false,
+      "properties": {
+        "request_id": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "title": "Request Id",
+          "type": "string"
+        },
+        "question_version": {
+          "const": "tool_task_fit_v1",
+          "title": "Question Version",
+          "type": "string"
+        },
+        "model": {
+          "$ref": "#/$defs/ModelIdentity"
+        },
+        "candidate_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Candidate Sha256",
+          "type": "string"
+        },
+        "observation_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Observation Sha256",
+          "type": "string"
+        },
+        "decision": {
+          "enum": [
+            "matches",
+            "mismatches",
+            "unknown"
+          ],
+          "title": "Decision",
+          "type": "string"
+        },
+        "confidence": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Confidence"
+        },
+        "probability": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Probability"
+        },
+        "status": {
+          "enum": [
+            "ok",
+            "degraded"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "degraded_reason": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9_.:-]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Degraded Reason"
+        },
+        "usage": {
+          "$ref": "#/$defs/Usage"
+        },
+        "call_state": {
+          "anyOf": [
+            {
+              "enum": [
+                "not_sent",
+                "settled",
+                "unknown"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Call State"
+        },
+        "reserved_tokens": {
+          "anyOf": [
+            {
+              "maximum": 9007199254740991,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reserved Tokens"
+        }
+      },
+      "required": [
+        "request_id",
+        "question_version",
+        "model",
+        "candidate_sha256",
+        "observation_sha256",
+        "decision",
+        "confidence",
+        "probability",
+        "status",
+        "degraded_reason",
+        "usage"
+      ],
+      "title": "JevResultPayload",
+      "type": "object"
+    },
+    "Limits": {
+      "additionalProperties": false,
+      "properties": {
+        "max_calls": {
+          "maximum": 1000,
+          "minimum": 1,
+          "title": "Max Calls",
+          "type": "integer"
+        },
+        "max_tokens": {
+          "maximum": 10000000,
+          "minimum": 1,
+          "title": "Max Tokens",
+          "type": "integer"
+        },
+        "max_steps": {
+          "maximum": 10000,
+          "minimum": 1,
+          "title": "Max Steps",
+          "type": "integer"
+        },
+        "max_iterations": {
+          "maximum": 10000,
+          "minimum": 1,
+          "title": "Max Iterations",
+          "type": "integer"
+        },
+        "max_output_tokens": {
+          "maximum": 100000,
+          "minimum": 1,
+          "title": "Max Output Tokens",
+          "type": "integer"
+        },
+        "max_jev_calls": {
+          "maximum": 1000,
+          "minimum": 0,
+          "title": "Max Jev Calls",
+          "type": "integer"
+        },
+        "deadline_ms": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "title": "Deadline Ms",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "max_calls",
+        "max_tokens",
+        "max_steps",
+        "max_iterations",
+        "max_output_tokens",
+        "max_jev_calls",
+        "deadline_ms"
+      ],
+      "title": "Limits",
+      "type": "object"
+    },
+    "ModelIdentity": {
+      "additionalProperties": false,
+      "properties": {
+        "provider": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "title": "Provider",
+          "type": "string"
+        },
+        "model": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Model",
+          "type": "string"
+        },
+        "api": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "title": "Api",
+          "type": "string"
+        },
+        "configuration_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Configuration Sha256",
+          "type": "string"
+        }
+      },
+      "required": [
+        "provider",
+        "model",
+        "api",
+        "configuration_sha256"
+      ],
+      "title": "ModelIdentity",
+      "type": "object"
+    },
+    "ModelRequestFrame": {
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "enum": [
+            1,
+            2
+          ],
+          "title": "Version",
+          "type": "integer"
+        },
+        "run_id": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "title": "Run Id",
+          "type": "string"
+        },
+        "seq": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "title": "Seq",
+          "type": "integer"
+        },
+        "scope": {
+          "discriminator": {
+            "mapping": {
+              "fault_analysis": "#/$defs/AnalysisScope",
+              "workflow_operation": "#/$defs/WorkflowScope"
+            },
+            "propertyName": "profile"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/WorkflowScope"
+            },
+            {
+              "$ref": "#/$defs/AnalysisScope"
+            }
+          ],
+          "title": "Scope"
+        },
+        "kind": {
+          "const": "model_request",
+          "title": "Kind",
+          "type": "string"
+        },
+        "payload": {
+          "$ref": "#/$defs/ModelRequestPayload"
+        }
+      },
+      "required": [
+        "version",
+        "run_id",
+        "seq",
+        "scope",
+        "kind",
+        "payload"
+      ],
+      "title": "ModelRequestFrame",
+      "type": "object"
+    },
+    "ModelRequestPayload": {
+      "additionalProperties": false,
+      "properties": {
+        "request_id": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "title": "Request Id",
+          "type": "string"
+        },
+        "request": {
+          "$ref": "#/$defs/RequestSnapshot"
+        },
+        "snapshot_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Snapshot Sha256",
+          "type": "string"
+        }
+      },
+      "required": [
+        "request_id",
+        "request",
+        "snapshot_sha256"
+      ],
+      "title": "ModelRequestPayload",
+      "type": "object"
+    },
+    "ModelResultFrame": {
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "enum": [
+            1,
+            2
+          ],
+          "title": "Version",
+          "type": "integer"
+        },
+        "run_id": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "title": "Run Id",
+          "type": "string"
+        },
+        "seq": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "title": "Seq",
+          "type": "integer"
+        },
+        "scope": {
+          "discriminator": {
+            "mapping": {
+              "fault_analysis": "#/$defs/AnalysisScope",
+              "workflow_operation": "#/$defs/WorkflowScope"
+            },
+            "propertyName": "profile"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/WorkflowScope"
+            },
+            {
+              "$ref": "#/$defs/AnalysisScope"
+            }
+          ],
+          "title": "Scope"
+        },
+        "kind": {
+          "const": "model_result",
+          "title": "Kind",
+          "type": "string"
+        },
+        "payload": {
+          "$ref": "#/$defs/ModelResultPayload"
+        }
+      },
+      "required": [
+        "version",
+        "run_id",
+        "seq",
+        "scope",
+        "kind",
+        "payload"
+      ],
+      "title": "ModelResultFrame",
+      "type": "object"
+    },
+    "ModelResultPayload": {
+      "additionalProperties": false,
+      "properties": {
+        "request_id": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "title": "Request Id",
+          "type": "string"
+        },
+        "model": {
+          "$ref": "#/$defs/ModelIdentity"
+        },
+        "content": {
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "text": "#/$defs/TextBlock",
+                "toolCall": "#/$defs/ToolCall"
+              },
+              "propertyName": "type"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/TextBlock"
+              },
+              {
+                "$ref": "#/$defs/ToolCall"
+              }
+            ]
+          },
+          "maxItems": 32,
+          "title": "Content",
+          "type": "array"
+        },
+        "stop_reason": {
+          "enum": [
+            "stop",
+            "tool_use",
+            "error",
+            "aborted"
+          ],
+          "title": "Stop Reason",
+          "type": "string"
+        },
+        "usage": {
+          "$ref": "#/$defs/Usage"
+        },
+        "error_code": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9_.:-]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Error Code"
+        }
+      },
+      "required": [
+        "request_id",
+        "model",
+        "content",
+        "stop_reason",
+        "usage"
+      ],
+      "title": "ModelResultPayload",
+      "type": "object"
+    },
+    "NativeMessage": {
+      "additionalProperties": false,
+      "properties": {
+        "role": {
+          "enum": [
+            "user",
+            "assistant",
+            "toolResult"
+          ],
+          "title": "Role",
+          "type": "string"
+        },
+        "content": {
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "text": "#/$defs/TextBlock",
+                "toolCall": "#/$defs/ToolCall"
+              },
+              "propertyName": "type"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/TextBlock"
+              },
+              {
+                "$ref": "#/$defs/ToolCall"
+              }
+            ]
+          },
+          "maxItems": 32,
+          "title": "Content",
+          "type": "array"
+        },
+        "tool_call_id": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9_.:-]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tool Call Id"
+        },
+        "tool_name": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9_.:-]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tool Name"
+        },
+        "is_error": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Is Error"
+        }
+      },
+      "required": [
+        "role",
+        "content"
+      ],
+      "title": "NativeMessage",
+      "type": "object"
+    },
+    "RequestSnapshot": {
+      "additionalProperties": false,
+      "properties": {
+        "model": {
+          "$ref": "#/$defs/ModelIdentity"
+        },
+        "system_prompt": {
+          "maxLength": 32768,
+          "title": "System Prompt",
+          "type": "string"
+        },
+        "messages": {
+          "items": {
+            "$ref": "#/$defs/NativeMessage"
+          },
+          "maxItems": 128,
+          "title": "Messages",
+          "type": "array"
+        },
+        "tools": {
+          "items": {
+            "$ref": "#/$defs/ToolDefinition"
+          },
+          "maxItems": 8,
+          "title": "Tools",
+          "type": "array"
+        },
+        "max_output_tokens": {
+          "maximum": 100000,
+          "minimum": 1,
+          "title": "Max Output Tokens",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "model",
+        "system_prompt",
+        "messages",
+        "tools",
+        "max_output_tokens"
+      ],
+      "title": "RequestSnapshot",
+      "type": "object"
+    },
+    "StartFrame": {
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "enum": [
+            1,
+            2
+          ],
+          "title": "Version",
+          "type": "integer"
+        },
+        "run_id": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "title": "Run Id",
+          "type": "string"
+        },
+        "seq": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "title": "Seq",
+          "type": "integer"
+        },
+        "scope": {
+          "discriminator": {
+            "mapping": {
+              "fault_analysis": "#/$defs/AnalysisScope",
+              "workflow_operation": "#/$defs/WorkflowScope"
+            },
+            "propertyName": "profile"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/WorkflowScope"
+            },
+            {
+              "$ref": "#/$defs/AnalysisScope"
+            }
+          ],
+          "title": "Scope"
+        },
+        "kind": {
+          "const": "start",
+          "title": "Kind",
+          "type": "string"
+        },
+        "payload": {
+          "$ref": "#/$defs/StartPayload"
+        }
+      },
+      "required": [
+        "version",
+        "run_id",
+        "seq",
+        "scope",
+        "kind",
+        "payload"
+      ],
+      "title": "StartFrame",
+      "type": "object"
+    },
+    "StartPayload": {
+      "additionalProperties": false,
+      "properties": {
+        "purpose": {
+          "enum": [
+            "operation",
+            "analysis",
+            "protocol_probe"
+          ],
+          "title": "Purpose",
+          "type": "string"
+        },
+        "model": {
+          "$ref": "#/$defs/ModelIdentity"
+        },
+        "prompt": {
+          "maxLength": 32768,
+          "title": "Prompt",
+          "type": "string"
+        },
+        "tools": {
+          "items": {
+            "enum": [
+              "observe",
+              "click",
+              "fill",
+              "select",
+              "wait",
+              "attempt",
+              "done",
+              "probe.read"
+            ],
+            "type": "string"
+          },
+          "maxItems": 8,
+          "title": "Tools",
+          "type": "array"
+        },
+        "limits": {
+          "$ref": "#/$defs/Limits"
+        },
+        "counters": {
+          "$ref": "#/$defs/Counters"
+        },
+        "approved_action_ids": {
+          "items": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_.:-]+$",
+            "type": "string"
+          },
+          "maxItems": 200,
+          "title": "Approved Action Ids",
+          "type": "array"
+        },
+        "observation_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Observation Sha256",
+          "type": "string"
+        },
+        "previous_candidate_sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[a-f0-9]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Previous Candidate Sha256"
+        },
+        "resume_messages": {
+          "items": {
+            "$ref": "#/$defs/NativeMessage"
+          },
+          "maxItems": 128,
+          "title": "Resume Messages",
+          "type": "array"
+        },
+        "jev": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/JevPolicy"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "purpose",
+        "model",
+        "prompt",
+        "tools",
+        "limits",
+        "counters",
+        "approved_action_ids",
+        "observation_sha256",
+        "previous_candidate_sha256"
+      ],
+      "title": "StartPayload",
+      "type": "object"
+    },
+    "TextBlock": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "text",
+          "title": "Type",
+          "type": "string"
+        },
+        "text": {
+          "maxLength": 32768,
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "text"
+      ],
+      "title": "TextBlock",
+      "type": "object"
+    },
+    "ToolArguments": {
+      "additionalProperties": false,
+      "properties": {
+        "selector": {
+          "anyOf": [
+            {
+              "maxLength": 1000,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Selector"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "maxLength": 2000,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        },
+        "action_id": {
+          "anyOf": [
+            {
+              "maxLength": 100,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Action Id"
+        },
+        "timeout_ms": {
+          "anyOf": [
+            {
+              "maximum": 10000,
+              "minimum": 100,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Timeout Ms"
+        }
+      },
+      "title": "ToolArguments",
+      "type": "object"
+    },
+    "ToolCall": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "toolCall",
+          "title": "Type",
+          "type": "string"
+        },
+        "id": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "title": "Name",
+          "type": "string"
+        },
+        "arguments": {
+          "$ref": "#/$defs/ToolArguments"
+        }
+      },
+      "required": [
+        "type",
+        "id",
+        "name",
+        "arguments"
+      ],
+      "title": "ToolCall",
+      "type": "object"
+    },
+    "ToolDefinition": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "enum": [
+            "observe",
+            "click",
+            "fill",
+            "select",
+            "wait",
+            "attempt",
+            "done",
+            "probe.read"
+          ],
+          "title": "Name",
+          "type": "string"
+        },
+        "description": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "title": "Description",
+          "type": "string"
+        },
+        "parameters": {
+          "additionalProperties": true,
+          "title": "Parameters",
+          "type": "object"
+        }
+      },
+      "required": [
+        "name",
+        "description",
+        "parameters"
+      ],
+      "title": "ToolDefinition",
+      "type": "object"
+    },
+    "ToolRequestFrame": {
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "enum": [
+            1,
+            2
+          ],
+          "title": "Version",
+          "type": "integer"
+        },
+        "run_id": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "title": "Run Id",
+          "type": "string"
+        },
+        "seq": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "title": "Seq",
+          "type": "integer"
+        },
+        "scope": {
+          "discriminator": {
+            "mapping": {
+              "fault_analysis": "#/$defs/AnalysisScope",
+              "workflow_operation": "#/$defs/WorkflowScope"
+            },
+            "propertyName": "profile"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/WorkflowScope"
+            },
+            {
+              "$ref": "#/$defs/AnalysisScope"
+            }
+          ],
+          "title": "Scope"
+        },
+        "kind": {
+          "const": "tool_request",
+          "title": "Kind",
+          "type": "string"
+        },
+        "payload": {
+          "$ref": "#/$defs/ToolRequestPayload"
+        }
+      },
+      "required": [
+        "version",
+        "run_id",
+        "seq",
+        "scope",
+        "kind",
+        "payload"
+      ],
+      "title": "ToolRequestFrame",
+      "type": "object"
+    },
+    "ToolRequestPayload": {
+      "additionalProperties": false,
+      "properties": {
+        "request_id": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "title": "Request Id",
+          "type": "string"
+        },
+        "tool_call_id": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "title": "Tool Call Id",
+          "type": "string"
+        },
+        "tool": {
+          "enum": [
+            "observe",
+            "click",
+            "fill",
+            "select",
+            "wait",
+            "attempt",
+            "done",
+            "probe.read"
+          ],
+          "title": "Tool",
+          "type": "string"
+        },
+        "arguments": {
+          "$ref": "#/$defs/ToolArguments"
+        },
+        "observation_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Observation Sha256",
+          "type": "string"
+        },
+        "candidate_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Candidate Sha256",
+          "type": "string"
+        }
+      },
+      "required": [
+        "request_id",
+        "tool_call_id",
+        "tool",
+        "arguments",
+        "observation_sha256",
+        "candidate_sha256"
+      ],
+      "title": "ToolRequestPayload",
+      "type": "object"
+    },
+    "ToolResultFrame": {
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "enum": [
+            1,
+            2
+          ],
+          "title": "Version",
+          "type": "integer"
+        },
+        "run_id": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "title": "Run Id",
+          "type": "string"
+        },
+        "seq": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "title": "Seq",
+          "type": "integer"
+        },
+        "scope": {
+          "discriminator": {
+            "mapping": {
+              "fault_analysis": "#/$defs/AnalysisScope",
+              "workflow_operation": "#/$defs/WorkflowScope"
+            },
+            "propertyName": "profile"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/WorkflowScope"
+            },
+            {
+              "$ref": "#/$defs/AnalysisScope"
+            }
+          ],
+          "title": "Scope"
+        },
+        "kind": {
+          "const": "tool_result",
+          "title": "Kind",
+          "type": "string"
+        },
+        "payload": {
+          "$ref": "#/$defs/ToolResultPayload"
+        }
+      },
+      "required": [
+        "version",
+        "run_id",
+        "seq",
+        "scope",
+        "kind",
+        "payload"
+      ],
+      "title": "ToolResultFrame",
+      "type": "object"
+    },
+    "ToolResultPayload": {
+      "additionalProperties": false,
+      "properties": {
+        "request_id": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "title": "Request Id",
+          "type": "string"
+        },
+        "tool_call_id": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "title": "Tool Call Id",
+          "type": "string"
+        },
+        "tool": {
+          "enum": [
+            "observe",
+            "click",
+            "fill",
+            "select",
+            "wait",
+            "attempt",
+            "done",
+            "probe.read"
+          ],
+          "title": "Tool",
+          "type": "string"
+        },
+        "is_error": {
+          "title": "Is Error",
+          "type": "boolean"
+        },
+        "text": {
+          "maxLength": 32768,
+          "title": "Text",
+          "type": "string"
+        },
+        "observation_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Observation Sha256",
+          "type": "string"
+        },
+        "all_actions_observed": {
+          "title": "All Actions Observed",
+          "type": "boolean"
+        },
+        "step_admitted": {
+          "title": "Step Admitted",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "request_id",
+        "tool_call_id",
+        "tool",
+        "is_error",
+        "text",
+        "observation_sha256",
+        "all_actions_observed",
+        "step_admitted"
+      ],
+      "title": "ToolResultPayload",
+      "type": "object"
+    },
+    "Usage": {
+      "additionalProperties": false,
+      "properties": {
+        "input_tokens": {
+          "anyOf": [
+            {
+              "maximum": 9007199254740991,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Input Tokens"
+        },
+        "output_tokens": {
+          "anyOf": [
+            {
+              "maximum": 9007199254740991,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Output Tokens"
+        },
+        "total_tokens": {
+          "anyOf": [
+            {
+              "maximum": 9007199254740991,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Total Tokens"
+        }
+      },
+      "required": [
+        "input_tokens",
+        "output_tokens",
+        "total_tokens"
+      ],
+      "title": "Usage",
+      "type": "object"
+    },
+    "WorkflowScope": {
+      "additionalProperties": false,
+      "properties": {
+        "profile": {
+          "const": "workflow_operation",
+          "title": "Profile",
+          "type": "string"
+        },
+        "project_id": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "title": "Project Id",
+          "type": "integer"
+        },
+        "workflow_id": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "title": "Workflow Id",
+          "type": "string"
+        },
+        "stage_id": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "title": "Stage Id",
+          "type": "string"
+        },
+        "attempt": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "title": "Attempt",
+          "type": "integer"
+        },
+        "owner": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "title": "Owner",
+          "type": "string"
+        },
+        "contract_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Contract Sha256",
+          "type": "string"
+        },
+        "runtime_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Runtime Sha256",
+          "type": "string"
+        }
+      },
+      "required": [
+        "profile",
+        "project_id",
+        "workflow_id",
+        "stage_id",
+        "attempt",
+        "owner",
+        "contract_sha256",
+        "runtime_sha256"
+      ],
+      "title": "WorkflowScope",
+      "type": "object"
+    },
+    "Frame": {
+      "discriminator": {
+        "mapping": {
+          "cancel": "#/$defs/CancelFrame",
+          "error": "#/$defs/ErrorFrame",
+          "event": "#/$defs/EventFrame",
+          "finished": "#/$defs/FinishedFrame",
+          "jev_request": "#/$defs/JevRequestFrame",
+          "jev_result": "#/$defs/JevResultFrame",
+          "model_request": "#/$defs/ModelRequestFrame",
+          "model_result": "#/$defs/ModelResultFrame",
+          "start": "#/$defs/StartFrame",
+          "tool_request": "#/$defs/ToolRequestFrame",
+          "tool_result": "#/$defs/ToolResultFrame"
+        },
+        "propertyName": "kind"
+      },
+      "oneOf": [
+        {
+          "$ref": "#/$defs/StartFrame"
+        },
+        {
+          "$ref": "#/$defs/CancelFrame"
+        },
+        {
+          "$ref": "#/$defs/ModelRequestFrame"
+        },
+        {
+          "$ref": "#/$defs/ModelResultFrame"
+        },
+        {
+          "$ref": "#/$defs/ToolRequestFrame"
+        },
+        {
+          "$ref": "#/$defs/ToolResultFrame"
+        },
+        {
+          "$ref": "#/$defs/JevRequestFrame"
+        },
+        {
+          "$ref": "#/$defs/JevResultFrame"
+        },
+        {
+          "$ref": "#/$defs/EventFrame"
+        },
+        {
+          "$ref": "#/$defs/FinishedFrame"
+        },
+        {
+          "$ref": "#/$defs/ErrorFrame"
+        }
+      ]
+    },
+    "Checkpoint": {
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "const": 1,
+          "title": "Version",
+          "type": "integer"
+        },
+        "purpose": {
+          "enum": [
+            "operation",
+            "analysis",
+            "protocol_probe"
+          ],
+          "title": "Purpose",
+          "type": "string"
+        },
+        "run_id": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "title": "Run Id",
+          "type": "string"
+        },
+        "scope": {
+          "discriminator": {
+            "mapping": {
+              "fault_analysis": "#/$defs/AnalysisScope",
+              "workflow_operation": "#/$defs/WorkflowScope"
+            },
+            "propertyName": "profile"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/WorkflowScope"
+            },
+            {
+              "$ref": "#/$defs/AnalysisScope"
+            }
+          ],
+          "title": "Scope"
+        },
+        "input_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Input Sha256",
+          "type": "string"
+        },
+        "last_host_seq": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Last Host Seq",
+          "type": "integer"
+        },
+        "last_worker_seq": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Last Worker Seq",
+          "type": "integer"
+        },
+        "messages": {
+          "items": {
+            "$ref": "#/$defs/NativeMessage"
+          },
+          "maxItems": 128,
+          "title": "Messages",
+          "type": "array"
+        },
+        "counters": {
+          "$ref": "#/$defs/Counters"
+        },
+        "observation_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Observation Sha256",
+          "type": "string"
+        },
+        "previous_candidate_sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[a-f0-9]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Previous Candidate Sha256"
+        },
+        "call_refs": {
+          "items": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_.:-]+$",
+            "type": "string"
+          },
+          "maxItems": 1000,
+          "title": "Call Refs",
+          "type": "array"
+        },
+        "tool_refs": {
+          "items": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_.:-]+$",
+            "type": "string"
+          },
+          "maxItems": 10000,
+          "title": "Tool Refs",
+          "type": "array"
+        },
+        "action_refs": {
+          "items": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_.:-]+$",
+            "type": "string"
+          },
+          "maxItems": 10000,
+          "title": "Action Refs",
+          "type": "array"
+        },
+        "pending_requests": {
+          "items": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_.:-]+$",
+            "type": "string"
+          },
+          "maxItems": 4,
+          "title": "Pending Requests",
+          "type": "array"
+        },
+        "reason": {
+          "maxLength": 1000,
+          "minLength": 1,
+          "title": "Reason",
+          "type": "string"
+        },
+        "complete": {
+          "title": "Complete",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "version",
+        "purpose",
+        "run_id",
+        "scope",
+        "input_sha256",
+        "last_host_seq",
+        "last_worker_seq",
+        "messages",
+        "counters",
+        "observation_sha256",
+        "previous_candidate_sha256",
+        "call_refs",
+        "tool_refs",
+        "action_refs",
+        "pending_requests",
+        "reason",
+        "complete"
+      ],
+      "title": "Checkpoint",
+      "type": "object"
+    }
+  },
+  "$ref": "#/$defs/Frame"
+}

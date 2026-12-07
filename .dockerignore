@@ -1,0 +1,39 @@
+# --- python ---
+__pycache__
+*.py[cod]
+.venv
+venv
+*.egg-info
+.pytest_cache
+.ruff_cache
+.coverage
+
+# --- secrets / local state (never bake into an image) ---
+.env
+.env.*
+!.env.example
+auth.json
+*.db
+artifacts/
+backups/
+benchmark-results/
+.cache/
+.mcp-*
+
+# --- frontend (source is copied in the build stage; these are rebuilt/huge) ---
+web/node_modules
+web/dist
+
+# --- repo cruft ---
+.git
+.gitignore
+.DS_Store
+tests
+*.md
+!README.md
+
+# Pi must be rebuilt from its lockfile; do not bake local dependencies.
+agent-runtime/node_modules
+agent-runtime/dist
+!agent-runtime/tests
+!agent-runtime/tests/**

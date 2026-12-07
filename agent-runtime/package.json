@@ -1,0 +1,31 @@
+{
+  "name": "tracecase-agent-runtime",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "22.23.4",
+    "npm": "10.9.9"
+  },
+  "packageManager": "npm@10.9.9",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "node --test dist/tests/*.test.js",
+    "probe": "node dist/src/dependency-probe.js",
+    "build:pm01": "tsc -p tsconfig.pm01.json",
+    "test:pm01": "node dist/tests/dependencies.test.js",
+    "build:pm02": "tsc -p tsconfig.pm02.json",
+    "test:pm02": "node dist/tests/protocol.test.js"
+  },
+  "dependencies": {
+    "@mariozechner/pi-agent-core": "0.73.1",
+    "@mariozechner/pi-ai": "0.73.1",
+    "@typesafe-ai/sdk": "0.7.0",
+    "typebox": "1.1.24",
+    "ajv": "8.17.1"
+  },
+  "devDependencies": {
+    "@types/node": "22.15.30",
+    "typescript": "5.9.3"
+  }
+}

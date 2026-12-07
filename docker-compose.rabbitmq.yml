@@ -1,0 +1,32 @@
+# Optional overlay for the production batch API, worker and beat.
+x-amqp-client: &amqp-client
+  TASK_BROKER_URL: amqp://${RABBITMQ_USER:-tracecase}:${RABBITMQ_PASSWORD:?Set RABBITMQ_PASSWORD}@rabbitmq:5672/${RABBITMQ_VHOST:-tracecase-batch}
+
+services:
+  rabbitmq:
+    image: rabbitmq:4.2-alpine
+    hostname: ${RABBITMQ_HOSTNAME:-tracecase-rabbitmq}
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-tracecase}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?Set RABBITMQ_PASSWORD}
+      RABBITMQ_DEFAULT_VHOST: ${RABBITMQ_VHOST:-tracecase-batch}
+    volumes: [rabbitdata:/var/lib/rabbitmq]
+    healthcheck:
+      test: [CMD, rabbitmq-diagnostics, -q, check_running]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+  api:
+    environment: *amqp-client
+    depends_on:
+      rabbitmq: {condition: service_healthy}
+  worker:
+    environment: *amqp-client
+  beat:
+    environment: *amqp-client
+  feishu:
+    environment: *amqp-client
+
+volumes:
+  rabbitdata:
